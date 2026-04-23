@@ -1,0 +1,128 @@
+# configs/demo01.yaml — RLHF on GPT-2
+demo01_sft:
+  model_name: gpt2
+  output_dir: ./checkpoints/sft
+  max_steps: 1000
+  max_train_samples: 10000
+  batch_size: 8
+  grad_accum: 4
+  max_length: 512
+  lr: 2.0e-5
+  eval_steps: 200
+
+demo01_reward:
+  sft_checkpoint: ./checkpoints/sft
+  output_dir: ./checkpoints/reward_model
+  max_steps: 500
+  max_train_samples: 5000
+  batch_size: 8
+  max_length: 512
+  lr: 1.0e-5
+  eval_steps: 100
+
+demo01_ppo:
+  sft_model: ./checkpoints/sft
+  reward_model: ./checkpoints/reward_model
+  output_dir: ./checkpoints/ppo
+  steps: 200
+  batch_size: 8
+  mini_batch_size: 4
+  ppo_epochs: 4
+  lr: 1.0e-5
+  init_kl_coef: 0.2
+  target_kl: 6.0
+
+---
+# configs/demo02.yaml — DPO on Mistral-7B
+demo02_dpo:
+  model_name: mistralai/Mistral-7B-v0.1
+  output_dir: ./checkpoints/dpo
+  max_steps: 500
+  max_train_samples: 5000
+  batch_size: 2
+  grad_accum: 8
+  max_length: 1024
+  lr: 5.0e-5
+  beta: 0.1
+  eval_steps: 100
+
+---
+# configs/demo03.yaml — Medical Reward Model
+demo03_medical_rm:
+  model_name: mistralai/Mistral-7B-v0.1
+  data_path: ./data/medical_preferences.jsonl
+  output_dir: ./checkpoints/medical_rm
+  n_medqa: 1500
+  n_pubmedqa: 500
+  max_steps: 300
+  batch_size: 2
+  lr: 1.0e-5
+
+---
+# configs/demo04.yaml — DeepSpeed ZeRO-3
+demo04_deepspeed:
+  model_name: meta-llama/Meta-Llama-3-8B
+  output_dir: ./checkpoints/deepspeed_lora
+  max_steps: 500
+  max_train_samples: 10000
+  max_length: 1024
+  lr: 2.0e-4
+  lora_r: 16
+  lora_alpha: 32
+  zero_stage: 3
+  n_gpus: 4
+
+---
+# configs/demo05.yaml — Confidential Compute
+demo05_confidential:
+  output_dir: ./confidential_demo
+  aes_key_bits: 256
+  enclave_size: "32G"
+
+---
+# configs/demo06.yaml — Medical RAG
+demo06_rag:
+  generator_model: mistralai/Mistral-7B-Instruct-v0.2
+  output_dir: ./eval_results/rag
+  top_k: 5
+  rrf_k: 60
+  chunk_size: 512
+  use_hybrid: true
+
+---
+# configs/demo07.yaml — CoT Distillation
+demo07_cot:
+  teacher_model: gpt-4-turbo
+  student_model: meta-llama/Meta-Llama-3-8B-Instruct
+  cot_data_path: ./data/cot_dataset.jsonl
+  output_dir: ./checkpoints/cot_student
+  gsm8k_samples: 500
+  medqa_samples: 200
+  eval_samples: 100
+  max_steps: 500
+  lr: 2.0e-4
+
+---
+# configs/demo08.yaml — Multilingual RAG
+demo08_multilingual:
+  embedding_model: BAAI/bge-m3
+  generator_model: gpt-4-turbo
+  output_dir: ./eval_results/multilingual
+  top_k: 5
+  supported_langs: [en, fr, de, ar]
+
+---
+# configs/demo09.yaml — ReAct Agent
+demo09_react:
+  model: gpt-4-turbo
+  output_dir: ./eval_results/react
+  max_steps: 10
+  use_openai: true
+
+---
+# configs/demo10.yaml — LLM Judge
+demo10_judge:
+  judge_model: gpt-4-turbo
+  output_dir: ./eval_results/judge
+  temperature: 0.0
+  debias: true
